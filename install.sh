@@ -281,8 +281,13 @@ else
 	info "Öffne $url und melde dich an."
 fi
 if [ "$FINANCE_HTTPS" = lan ]; then
-	info "Damit Browser nicht warnen, installiere einmal pro Gerät Caddys Stammzertifikat:"
-	info "  /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt"
+	root_crt=/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt
+	for _ in $(seq 1 15); do [ -f "$root_crt" ] && break; sleep 1; done # Caddy creates it shortly after starting
+	cp "$root_crt" /tmp/finance-root.crt 2>/dev/null && chmod 644 /tmp/finance-root.crt || true
+	info "Damit Browser nicht warnen, braucht jedes Gerät einmal Caddys Stammzertifikat."
+	info "Es liegt kopiert in /tmp/finance-root.crt. Auf dem Windows-PC holen mit:"
+	info "  scp ${SUDO_USER:-<user>}@${FINANCE_DOMAIN}:/tmp/finance-root.crt \$HOME\\Downloads\\"
+	info "Installieren: siehe docs/install.md, Abschnitt 'Home network only'."
 fi
 info "Noch in Proxmox: VM → Optionen → 'Start at boot' = Yes, und ein tägliches Backup der VM"
 info "(Datacenter → Backup → Add, z. B. 03:30, Modus Snapshot)."
